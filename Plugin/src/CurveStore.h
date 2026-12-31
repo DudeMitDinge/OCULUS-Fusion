@@ -1,7 +1,11 @@
 #pragma once
 #include "Plugin.h"
 #include "Profile.h"
-#include <charconv>
+#if JUCE_MAC
+ #include "CurveNumbers.h"
+#else
+ #include <charconv>
+#endif
 #include <optional>
 
 namespace fusion::ui {
@@ -104,17 +108,25 @@ public:
     // positions very close to a time marker. JSON decimal rounding can move
     // these by one or more representable values.
     static String decimal(double x) {
+       #if JUCE_MAC
+        return String::fromUTF8(curve_numbers::decimal(x).c_str());
+       #else
         char buf[64];
         const auto out=std::to_chars(buf,buf+sizeof(buf),x,std::chars_format::general);
         return String::fromUTF8(buf,int(out.ptr-buf));
+       #endif
     }
     static bool number(const var& v,double& result) {
         if (!v.isString()) return false;
         const auto s=v.toString();
         const auto* start=s.toRawUTF8();
         const auto* end=start+s.getNumBytesAsUTF8();
+       #if JUCE_MAC
+        return curve_numbers::number(start,end,result);
+       #else
         const auto parsed=std::from_chars(start,end,result,std::chars_format::general);
         return parsed.ec==std::errc{} && parsed.ptr==end && std::isfinite(result);
+       #endif
     }
     static bool normalized(const var& data,std::optional<float>& value) {
         double x;
