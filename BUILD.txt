@@ -1,0 +1,50 @@
+OCULUS Fusion 1.0.0 for Windows x64
+
+Extract the complete archive to a short writable path such as C:\Audio.
+Open the x64 Developer PowerShell for Visual Studio 2022 with Desktop
+development for C++, MSVC and the Windows SDK installed. Add CMake 3.22+
+and Ninja to PATH. From the extracted root directory run
+
+    .\Build.ps1
+
+The build uses the included JUCE 9.0.7 sources and builds the VST3 helper
+before the effect. The bundle will be under
+out\OculusFusion_artefacts\Release\VST3. Nothing is installed.
+
+Optional MSI build
+
+Install Python 3.11+ and the .NET runtime. Download these files into a
+packager folder at the root of the extracted archive.
+
+    wix.5.0.2.nupkg
+    https://api.nuget.org/v3-flatcontainer/wix/5.0.2/wix.5.0.2.nupkg
+    ui.5.0.2.nupkg
+    https://api.nuget.org/v3-flatcontainer/wixtoolset.ui.wixext/5.0.2/wixtoolset.ui.wixext.5.0.2.nupkg
+
+    python -B Package.py
+
+The script checks tool hashes, builds the installer in Package and compares
+the six extracted files by SHA-256. The matching source ZIP and SHA256SUMS.txt
+are saved alongside the MSI. Use a fresh output directory for each run.
+
+Testing from the GitHub checkout
+
+Run the following command after building the effect in the repository.
+
+    .\Test.ps1
+
+The offline host loads the VST3, opens the editor and checks MIDI, audio,
+sidechain routing and state recall. Test renders go into out/.
+After packaging, repeat the checks on the effect extracted from the MSI.
+
+    .\Test.ps1 -FromPackage
+
+License and notices
+
+Copyright 2026 OCULUS. Distributed under the GNU AGPL version 3 without
+warranty. See LICENSE, JUCE-9.0.7/LICENSE.md and the dependency notices.
+The VST3 SDK license is at
+JUCE-9.0.7/modules/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt
+VST is a trademark of Steinberg Media Technologies GmbH.
+
+For macOS, see macos/README.md.
